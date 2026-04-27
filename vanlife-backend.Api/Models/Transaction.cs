@@ -1,6 +1,6 @@
 namespace vanlife_backend.Api.Models;
 
-public class Transaction
+public class Transaction : AuditableEntity
 {
     public string Uuid { get; set; } = string.Empty;
     public string TransactionReference { get; set; } = string.Empty;

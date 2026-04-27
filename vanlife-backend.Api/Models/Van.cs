@@ -1,6 +1,6 @@
 namespace vanlife_backend.Api.Models;
 
-public class Van
+public class Van : AuditableEntity
 {
     public int Id { get; set; }
     public string Uuid { get; set; } = string.Empty;

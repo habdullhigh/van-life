@@ -1,6 +1,6 @@
 namespace vanlife_backend.Api.Models;
 
-public class Review
+public class Review : AuditableEntity
 {
     public string Uuid { get; set; } = string.Empty;
     public string VanUuid { get; set; } = string.Empty;
