@@ -5,6 +5,20 @@ namespace vanlife_backend.Api.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+	private static void ConfigureAuditFields<TEntity>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity> entity)
+		where TEntity : AuditableEntity
+	{
+		entity.Property(e => e.CreatedAt)
+			.HasColumnName("created_at")
+			.HasDefaultValueSql("CURRENT_TIMESTAMP")
+			.IsRequired();
+
+		entity.Property(e => e.UpdatedAt)
+			.HasColumnName("updated_at")
+			.HasDefaultValueSql("CURRENT_TIMESTAMP")
+			.IsRequired();
+	}
+
 	public DbSet<User> Users => Set<User>();
 	public DbSet<Van> Vans => Set<Van>();
 	public DbSet<VanImage> VanImages => Set<VanImage>();
@@ -15,9 +29,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 	{
 		modelBuilder.Entity<User>(entity =>
 		{
-			entity.ToTable("users");
+			entity.ToTable("users", table =>
+			{
+				table.HasCheckConstraint("ck_users_user_type", "user_type IN ('Admin', 'Buyer', 'Seller')");
+			});
 			entity.HasKey(e => e.Id);
 			entity.Property(e => e.Id).UseIdentityByDefaultColumn();
+			ConfigureAuditFields(entity);
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.FirstName).HasColumnName("first_name");
@@ -40,6 +58,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			entity.ToTable("vans");
 			entity.HasKey(e => e.Id);
 			entity.Property(e => e.Id).UseIdentityByDefaultColumn();
+			ConfigureAuditFields(entity);
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.Name).HasColumnName("name").IsRequired();
@@ -64,6 +83,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			entity.ToTable("van_images");
 			entity.HasKey(e => e.Id);
 			entity.Property(e => e.Id).UseIdentityByDefaultColumn();
+			ConfigureAuditFields(entity);
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.ImageUrl).HasColumnName("image_url").IsRequired();
@@ -85,6 +105,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 		{
 			entity.ToTable("transactions");
 			entity.HasKey(e => e.Uuid);
+			ConfigureAuditFields(entity);
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.TransactionReference).HasColumnName("transaction_reference").IsRequired();
@@ -130,6 +151,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 		{
 			entity.ToTable("reviews");
 			entity.HasKey(e => e.Uuid);
+			ConfigureAuditFields(entity);
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.VanUuid).HasColumnName("van_uuid").IsRequired();
