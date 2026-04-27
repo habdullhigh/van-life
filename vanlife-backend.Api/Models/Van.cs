@@ -5,6 +5,7 @@ public class Van : AuditableEntity
     public int Id { get; set; }
     public string Uuid { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
+    public string Category { get; set; } = "general";
     public decimal PricePerDay { get; set; }
     public string SellerUuid { get; set; } = string.Empty;
     public bool IsVisible { get; set; }

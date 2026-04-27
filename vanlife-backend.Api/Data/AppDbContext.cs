@@ -5,6 +5,8 @@ namespace vanlife_backend.Api.Data;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
 {
+	private static readonly DateTimeOffset SeedTimestamp = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
 	private static void ConfigureAuditFields<TEntity>(Microsoft.EntityFrameworkCore.Metadata.Builders.EntityTypeBuilder<TEntity> entity)
 		where TEntity : AuditableEntity
 	{
@@ -51,6 +53,19 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 			entity.HasAlternateKey(e => e.Email);
 			entity.HasIndex(e => new { e.Uuid, e.Email, e.UserType })
 				.HasDatabaseName("users_index_0");
+
+			entity.HasData(new User
+			{
+				Id = 1,
+				Uuid = "9d5f6f2d-a4e7-4a45-b576-df8184fe2d10",
+				FirstName = "Seed",
+				LastName = "Seller",
+				Password = "seed_dev_only",
+				Email = "seed.seller@vanlife.dev",
+				UserType = UserType.Seller,
+				CreatedAt = SeedTimestamp,
+				UpdatedAt = SeedTimestamp
+			});
 		});
 
 		modelBuilder.Entity<Van>(entity =>
@@ -62,6 +77,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
 			entity.Property(e => e.Uuid).HasColumnName("uuid").IsRequired();
 			entity.Property(e => e.Name).HasColumnName("name").IsRequired();
+			entity.Property(e => e.Category).HasColumnName("category").IsRequired().HasDefaultValue("general");
 			entity.Property(e => e.PricePerDay).HasColumnName("price_per_day").HasPrecision(18, 2).IsRequired();
 			entity.Property(e => e.SellerUuid).HasColumnName("seller_uuid").IsRequired();
 			entity.Property(e => e.IsVisible).HasColumnName("is_visible").IsRequired();

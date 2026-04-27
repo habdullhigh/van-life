@@ -195,6 +195,20 @@ namespace vanlife_backend.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_users_user_type", "user_type IN ('Admin', 'Buyer', 'Seller')");
                         });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Email = "seed.seller@vanlife.dev",
+                            FirstName = "Seed",
+                            LastName = "Seller",
+                            Password = "seed_dev_only",
+                            UpdatedAt = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            UserType = "Seller",
+                            Uuid = "9d5f6f2d-a4e7-4a45-b576-df8184fe2d10"
+                        });
                 });
 
             modelBuilder.Entity("vanlife_backend.Api.Models.Van", b =>
@@ -204,6 +218,13 @@ namespace vanlife_backend.Api.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("general")
+                        .HasColumnName("category");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
